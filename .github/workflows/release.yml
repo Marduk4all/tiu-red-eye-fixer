@@ -1,0 +1,61 @@
+# Release-Programme bei einem Tag `v*`. Kein x86_64-macOS und kein musl: ONNX Runtime (CLAUDE.md).
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, asset: macos-arm64 }
+          - { os: windows-latest, asset: windows-x64 }
+          - { os: ubuntu-latest, asset: linux-x64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libgtk-3-dev
+      - run: cargo build --release --locked --workspace
+      - name: Paket
+        shell: bash
+        run: |
+          ver=${GITHUB_REF_NAME#v}; [ "$GITHUB_REF_TYPE" = "tag" ] || ver=dev
+          name=tiu-red-eye-fixer-$ver-${{ matrix.asset }}
+          mkdir -p "dist/$name"
+          x=""; [ "$RUNNER_OS" = "Windows" ] && x=.exe
+          cp "target/release/tiu-red-eye-fixer$x" "target/release/tiu-red-eye-fixer-gui$x" "dist/$name/"
+          cp README.md README.de.md LICENSE-MIT LICENSE-APACHE THIRD_PARTY_LICENSES.txt "dist/$name/"
+          if [ "$RUNNER_OS" = "macOS" ]; then scripts/macos-app.sh "dist/$name/tiu-red-eye-fixer-gui" "dist/$name"; fi
+          cd dist
+          if [ "$RUNNER_OS" = "Windows" ]; then 7z a "$name.zip" "$name" > /dev/null; else tar czf "$name.tar.gz" "$name"; fi
+          rm -r "$name"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: dist/*
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd dist && sha256sum tiu-red-eye-fixer-* > SHA256SUMS.txt)
+          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "TIU Red-Eye Fixer $GITHUB_REF_NAME" --generate-notes

@@ -1,0 +1,45 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+authors = ["The TIU Red-Eye Fixer authors"]
+repository = "https://github.com/Marduk4all/tiu-red-eye-fixer"
+keywords = ["red-eye", "jpeg", "photo", "batch", "offline"]
+categories = ["multimedia::images", "command-line-utilities"]
+
+[workspace.dependencies]
+tiu-red-eye-fixer-core = { path = "crates/tiu-red-eye-fixer-core", version = "0.1.0" }
+# Standardversionen der Familie (FRAMEWORK.md §3) – nur gemeinsam anheben.
+thiserror = "2.0"
+anyhow = "1.0"
+clap = { version = "4.6", features = ["derive"] }
+serde = { version = "1.0", features = ["derive"] }
+toml = "1.2"
+rayon = "1.12"
+eframe = { version = "0.37", default-features = false, features = ["default_fonts", "glow", "wayland", "x11", "accesskit", "clipboard", "links"] }
+rfd = "0.18"
+egui_kittest = { version = "0.37", features = ["eframe"] }
+# Projektspezifisch: Bilder und Gesichtssuche (CLAUDE.md, Abweichungen).
+image = { version = "0.25", default-features = false, features = ["jpeg"] }
+img-parts = "0.4"
+ort = "2.0.0-rc.15"
+walkdir = "3.1"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+unwrap_used = "warn"
+panic = "warn"
+
+[profile.release]
+lto = false # ONNX Runtime lässt sich mit LTO nicht linken
+codegen-units = 1
+strip = true
+
+[profile.dev.package."*"]
+opt-level = 2

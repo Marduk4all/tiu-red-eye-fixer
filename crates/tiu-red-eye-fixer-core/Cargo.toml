@@ -1,0 +1,20 @@
+[package]
+name = "tiu-red-eye-fixer-core"
+description = "TIU Red-Eye Fixer: detection and correction"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+image.workspace = true
+img-parts.workspace = true
+ort.workspace = true
+thiserror.workspace = true
+walkdir.workspace = true
+
+[lints]
+workspace = true

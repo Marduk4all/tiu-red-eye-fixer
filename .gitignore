@@ -1,0 +1,6 @@
+/target
+/out/
+/corpus/private/
+.DS_Store
+._*
+/.claude/

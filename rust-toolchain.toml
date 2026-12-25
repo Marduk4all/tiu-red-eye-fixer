@@ -1,0 +1,5 @@
+[toolchain]
+channel = "1.100.0"
+components = ["clippy", "rustfmt"]
+# Ziele der Release-Builds; ONNX Runtime gibt es nicht für musl (CLAUDE.md).
+targets = ["aarch64-apple-darwin", "x86_64-pc-windows-msvc", "x86_64-unknown-linux-gnu"]

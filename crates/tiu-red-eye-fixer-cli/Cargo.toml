@@ -1,0 +1,22 @@
+[package]
+name = "tiu-red-eye-fixer-cli"
+description = "TIU Red-Eye Fixer: command line"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[[bin]]
+name = "tiu-red-eye-fixer"
+path = "src/main.rs"
+
+[dependencies]
+tiu-red-eye-fixer-core.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+
+[lints]
+workspace = true

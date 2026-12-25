@@ -1,0 +1,35 @@
+[package]
+name = "tiu-red-eye-fixer-gui"
+description = "TIU Red-Eye Fixer: desktop app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+tiu-red-eye-fixer-core.workspace = true
+eframe.workspace = true
+image.workspace = true
+rayon.workspace = true
+rfd.workspace = true
+serde.workspace = true
+toml.workspace = true
+
+[dev-dependencies]
+egui_kittest.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.5.2"
+objc2-foundation = { version = "0.2.2", features = ["NSAppleEventDescriptor", "NSAppleEventManager", "NSNotification", "NSObject", "NSString", "NSThread", "NSURL"] }
+objc2-app-kit = { version = "0.2.2", features = ["NSApplication"] }
+
+# Wie der Workspace, aber `unsafe` nur verboten statt „forbid“: `open_files::macos`.
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+unwrap_used = "warn"
+panic = "warn"
