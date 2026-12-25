@@ -63,4 +63,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           (cd dist && sha256sum tiu-red-eye-fixer-* > SHA256SUMS.txt)
-          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "TIU Red-Eye Fixer $GITHUB_REF_NAME" --generate-notes
+          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "TIU Red-Eye Fixer $GITHUB_REF_NAME" --notes-file "docs/releases/$GITHUB_REF_NAME.md"
