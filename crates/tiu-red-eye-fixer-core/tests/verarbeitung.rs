@@ -238,3 +238,9 @@ fn counting_eyes_writes_nothing_and_respects_zero_strength() {
     assert_eq!(fs::read_dir(&dir).expect("lesen").count(), 1);
     fs::remove_dir_all(&dir).expect("aufräumen");
 }
+
+#[test]
+fn a_second_detector_works_in_the_same_process() {
+    let _first = Detector::new().expect("erster Detektor");
+    Detector::new().expect("zweiter Detektor");
+}

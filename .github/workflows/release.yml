@@ -32,6 +32,11 @@ jobs:
           mkdir -p "dist/$name"
           x=""; [ "$RUNNER_OS" = "Windows" ] && x=.exe
           cp "target/release/tiu-red-eye-fixer$x" "target/release/tiu-red-eye-fixer-gui$x" "dist/$name/"
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            # C-Runtime beilegen, damit nichts nachinstalliert werden muss.
+            crt=$(ls -d "/c/Program Files/Microsoft Visual Studio/"*/*/VC/Redist/MSVC/*/x64/Microsoft.VC*.CRT | sort -V | tail -1)
+            cp "$crt"/vcruntime140*.dll "$crt"/msvcp140*.dll "dist/$name/"
+          fi
           cp README.md README.de.md LICENSE-MIT LICENSE-APACHE THIRD_PARTY_LICENSES.txt "dist/$name/"
           if [ "$RUNNER_OS" = "macOS" ]; then scripts/macos-app.sh "dist/$name/tiu-red-eye-fixer-gui" "dist/$name"; fi
           cd dist

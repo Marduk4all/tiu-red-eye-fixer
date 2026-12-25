@@ -30,6 +30,8 @@ Entfernt rote Augen in ganzen JPG-Ordnern, lokal und offline. Gesamtplan: `PLAN.
 - **ONNX Runtime (C++)** statt reinem Rust: die Vorgabe zum Programm verlangt YuNet über `ort`.
   Folgen: macOS nur Apple Silicon ab 13.4 (kein Universal-Binary), Linux ohne statisches
   musl-Binary, `lto = false`.
+- **Windows ohne `+crt-static`:** ONNX Runtime verlangt die dynamische C-Runtime; die DLLs liegen
+  im Release-Paket neben den Programmen.
 - **Ausgabe** in den Unterordner `REF` mit gleichem Namen (Wunsch des Inhabers), vorhandene Ziele
   werden nie überschrieben, auch nicht nach Rückfrage.
 - **Fenster** 1100 × 800 (min. 760 × 520): Vorher und Nachher stehen nebeneinander.

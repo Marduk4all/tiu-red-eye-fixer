@@ -1,9 +1,9 @@
 //! Gesichtssuche mit YuNet (OpenCV Zoo, MIT-Lizenz) über ONNX Runtime.
 
-use std::sync::Mutex;
+use std::sync::{Mutex, OnceLock};
 
 use image::{RgbImage, imageops};
-use ort::{session::Session, value::Tensor};
+use ort::{environment::Environment, session::Session, value::Tensor};
 
 use crate::{Error, ErrorKind, Result};
 
@@ -27,15 +27,28 @@ pub struct Face {
     pub score: f32,
 }
 
+/// ONNX Runtime erlaubt nur eine Umgebung je Prozess; alle Detektoren teilen sie.
+fn environment() -> Result<&'static Environment> {
+    static ENVIRONMENT: OnceLock<std::result::Result<Environment, String>> = OnceLock::new();
+    ENVIRONMENT
+        .get_or_init(|| {
+            // Alles bleibt lokal: Telemetrie der Laufzeit aus.
+            ort::init()
+                .with_telemetry(false)
+                .build()
+                .map_err(|e| e.to_string())
+        })
+        .as_ref()
+        .map_err(model)
+}
+
 pub struct Detector {
     session: Mutex<Session>,
 }
 
 impl Detector {
     pub fn new() -> Result<Self> {
-        // Alles bleibt lokal: Telemetrie der Laufzeit aus.
-        let environment = ort::init().with_telemetry(false).build().map_err(model)?;
-        let session = Session::builder(&environment)
+        let session = Session::builder(environment()?)
             .map_err(model)?
             .commit_from_memory(MODEL)
             .map_err(model)?;
