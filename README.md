@@ -4,8 +4,6 @@
 
 **English** · [Deutsch](README.de.md)
 
-🚧 Early development – not ready for use yet.
-
 ## Build from source
 
 ```sh
